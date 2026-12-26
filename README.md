@@ -1,16 +1,22 @@
-### Hi there, I'm Janmejay
+<img src="assets/banner.svg" width="100%" alt="Janmejay S Purohit, full stack software engineer">
 
-I am a software engineer with experience in full stack web development. Visit my portfolio at [www.janmejay.gq](https://www.janmejay.gq/)
+<p align="center">
+  <a href="https://janmejay.info"><img src="assets/link-site.svg" width="150" alt="janmejay.info"></a>
+  <a href="https://janmejay.info/files/resume-janmejay.pdf"><img src="assets/link-resume.svg" width="85" alt="Resume"></a>
+  <a href="https://www.linkedin.com/in/jsp324/"><img src="assets/link-linkedin.svg" width="104" alt="LinkedIn"></a>
+  <a href="mailto:janmejayspurohit@gmail.com"><img src="assets/link-email.svg" width="76" alt="Email"></a>
+</p>
 
-![GitHub stats](https://github-readme-stats.vercel.app/api?username=janmejayspurohit&show_icons=true&count_private=true&hide=contribs&theme=chartreuse-dark)
+<img src="assets/heatmap.svg" width="100%" alt="Heat map of my GitHub contributions in the last year">
 
-![GitHub Streak](https://github-readme-streak-stats.herokuapp.com?user=janmejayspurohit&theme=tokyonight_duo&date_format=M%20j%5B%2C%20Y%5D)
+<img src="assets/orbits.svg" width="100%" alt="My active days since 2016 as orbits, and my commits by hour">
 
-![Languages](https://github-readme-stats.vercel.app/api/top-langs?username=janmejayspurohit&show_icons=true&locale=en&layout=compact&theme=chartreuse-dark)
+<p align="center">
+  <a href="https://github.com/janmejayspurohit/WakeWave"><img src="assets/project-wakewave.svg" width="32%" alt="WakeWave: Keeps speakers from falling asleep with a near-silent tone."></a>
+  <a href="https://github.com/janmejayspurohit/janmejay-portfolio"><img src="assets/project-janmejay-portfolio.svg" width="32%" alt="janmejay-portfolio: The source of janmejay.info, my portfolio site."></a>
+  <a href="https://github.com/janmejayspurohit/pdf-editor"><img src="assets/project-pdf-editor.svg" width="32%" alt="pdf-editor: My self-hosted build of Stirling-PDF."></a>
+</p>
 
-![Quotes](https://quotes-github-readme.vercel.app/api?type=horizontal&theme=tokyonight&animation=grow_out_in&quoteCategory=programming)
+<img src="assets/stack.svg" width="100%" alt="Works in TypeScript, Angular, Svelte, Astro, React, Node.js, Spring Boot, PostgreSQL">
 
-## Reach me 📫:
-[![Gmail Badge](https://img.shields.io/badge/-janmejayspurohit@gmail.com-blue?style=flat-roundedrectangle&logo=Gmail&logoColor=white&link=mailto:janmejayspurohit@gmail.com)](mailto:janmejayspurohit@gmail.com)
-[![Linkedin Badge](https://img.shields.io/badge/-janmejayspurohit-blue?style=flat-square&logo=Linkedin&logoColor=white&link=https://www.linkedin.com/in/jsp324)](https://www.linkedin.com/in/jsp324)
-![Profile views](https://visitor-badge.glitch.me/badge?page_id=Janmejay1997)
+<p align="center">English · ಕನ್ನಡ · हिंदी · 日本語</p>
