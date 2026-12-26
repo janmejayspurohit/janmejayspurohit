@@ -1,4 +1,4 @@
-"""Redraws assets/heatmap.svg and assets/orbits.svg from public GitHub activity. Needs GITHUB_TOKEN."""
+"""Redraws assets/orbits.svg from public GitHub activity. Needs GITHUB_TOKEN."""
 import json
 import math
 import os
@@ -9,11 +9,10 @@ from urllib.request import Request, urlopen
 
 USER = 'janmejayspurohit'
 ASSETS = Path(__file__).parent.parent / 'assets'
-CARD, LINE, EMPTY, MUTED, ACCENT = '#050914', '#1d3f66', '#101b30', '#93a9c4', '#58bdff'
+CARD, LINE, MUTED, ACCENT = '#050914', '#1d3f66', '#93a9c4', '#58bdff'
 LEVELS = ['#1c4a86', '#2b78cf', '#58b4ff', '#e2f4ff']
 NIGHT = {21, 22, 23, 0, 1, 2, 3, 4}
-CALENDAR = 'contributionCalendar{totalContributions weeks{contributionDays{date weekday contributionCount}}}'
-CYCLE = 16  # seconds for the commits to land across the whole heat map
+CALENDAR = 'contributionCalendar{weeks{contributionDays{date contributionCount}}}'
 
 
 def api(path, body=None):
@@ -30,15 +29,13 @@ def graphql(fields):
     return result['data']['user']
 
 
-def fetch_contributions():
-    """The last year's calendar, and the count for every active day since the first year."""
-    recent = graphql(f'contributionsCollection{{contributionYears {CALENDAR}}}')['contributionsCollection']
-    years = graphql(' '.join(
-        f'y{year}:contributionsCollection(from:"{year}-01-01T00:00:00Z",to:"{year}-12-31T23:59:59Z"){{{CALENDAR}}}'
-        for year in recent['contributionYears']))
-    active = {day['date']: day['contributionCount'] for year in years.values()
-              for week in year['contributionCalendar']['weeks'] for day in week['contributionDays'] if day['contributionCount']}
-    return recent['contributionCalendar'], active
+def fetch_active_days():
+    """The contribution count for every active day since the first year."""
+    years = graphql('contributionsCollection{contributionYears}')['contributionsCollection']['contributionYears']
+    calendars = graphql(' '.join(
+        f'y{year}:contributionsCollection(from:"{year}-01-01T00:00:00Z",to:"{year}-12-31T23:59:59Z"){{{CALENDAR}}}' for year in years))
+    return {day['date']: day['contributionCount'] for year in calendars.values()
+            for week in year['contributionCalendar']['weeks'] for day in week['contributionDays'] if day['contributionCount']}
 
 
 def fetch_commit_hours():
@@ -69,38 +66,6 @@ def svg(height, label, css, body):
 
 def level(count):
     return sum(count >= limit for limit in (3, 7, 15))
-
-
-def heatmap(calendar):
-    weeks, total, step, size = calendar['weeks'], calendar['totalContributions'], 15.2, 11.6
-    busiest = max((day for week in weeks for day in week['contributionDays']), key=lambda day: day['contributionCount'])
-    peak = f"{busiest['contributionCount']}, on {date.fromisoformat(busiest['date']):%-d %B}"
-    empty, lit, months = [], [], []
-    for column, week in enumerate(weeks):
-        x = 52 + column * step
-        first = date.fromisoformat(week['contributionDays'][0]['date'])
-        if first.day <= 7 and column < len(weeks) - 1:
-            months.append(text(f'{x:.0f}', 82, f'{first:%b}', 13.5))
-        for day in week['contributionDays']:
-            y, count = 92 + day['weekday'] * step, day['contributionCount']
-            empty.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" rx="2.6" fill="{EMPTY}"/>')
-            if count:
-                delay = f'style="animation-delay:{column / len(weeks) * (CYCLE - 1) - CYCLE:.2f}s"'
-                lit.append(f'<rect class="fall" {delay} x="{x + size / 2 - 1:.1f}" y="{y - 34:.1f}" width="2" height="34" fill="url(#fall)"/>'
-                           f'<rect class="day" {delay} x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" rx="2.6" fill="{LEVELS[level(count)]}"/>'
-                           f'<rect class="ring" {delay} x="{x - 2:.1f}" y="{y - 2:.1f}" width="{size + 4}" height="{size + 4}" rx="5" fill="none" stroke="{LEVELS[3]}" stroke-width="1.6"/>')
-    # A day goes dark just before its commits arrive, then lights up again.
-    css = (f'.day{{animation:day {CYCLE}s linear infinite}}.fall{{opacity:0;animation:fall {CYCLE}s linear infinite}}'
-           f'.ring{{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring {CYCLE}s linear infinite}}'
-           '@keyframes day{0%,86%{opacity:1}88%,95%{opacity:0}95.6%,100%{opacity:1}}'
-           '@keyframes fall{0%,88%{opacity:0;transform:translateY(-60px)}90%{opacity:1}95%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}'
-           '@keyframes ring{0%{opacity:.9;transform:none}5%,100%{opacity:0;transform:scale(2.1)}}')
-    defs = f'<defs><linearGradient id="fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ACCENT}" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>'
-    weekdays = [text(18, round(102 + row * step), name, 13) for row, name in ((1, 'Mon'), (3, 'Wed'), (5, 'Fri'))]
-    title = f'{total} contributions in the last year'
-    return svg(216, f'{title}. Busiest day: {peak}.', css, ''.join([
-        defs, heading(20, 40, title, 19, 'font-weight="600"'), text(860, 40, f'Busiest day: {peak}', 15, extra='text-anchor="end"'),
-        *months, *weekdays, *empty, *lit]))
 
 
 def orbits(active):
@@ -140,10 +105,8 @@ def night_shift(hours):
 
 
 def main():
-    calendar, active = fetch_contributions()
-    laps, left = orbits(active)
+    laps, left = orbits(fetch_active_days())
     share, right = night_shift(fetch_commit_hours())
-    (ASSETS / 'heatmap.svg').write_text(heatmap(calendar))
     (ASSETS / 'orbits.svg').write_text(svg(
         312, f'{laps} laps of the Sun since my first contribution. {share}% of public commits are between 9 pm and 5 am.',
         '.orbit{animation:orbit 120s linear infinite}@keyframes orbit{to{transform:rotate(360deg)}}',
